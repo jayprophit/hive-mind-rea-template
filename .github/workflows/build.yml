@@ -5,6 +5,11 @@ on:
     branches: [main]
   pull_request:
   workflow_dispatch:
+    inputs:
+      macos:
+        description: 'Also run the macOS smoke job (hosted macOS runners are capacity-limited)'
+        type: boolean
+        default: false
 
 jobs:
   verify:
@@ -59,8 +64,15 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        os: [ubuntu-latest, macos-latest, windows-latest]
+        # Linux and Windows hosted runners are reliable. macOS hosted runners
+        # have been cancelled repeatedly for lack of capacity, so macOS is
+        # opt-in via workflow_dispatch (inputs.macos) instead of gating main.
+        os: [ubuntu-latest, windows-latest]
+        include:
+          - os: macos-latest
+            macos_only: true
     runs-on: ${{ matrix.os }}
+    if: ${{ !matrix.macos_only || inputs.macos == true }}
     steps:
       - uses: actions/checkout@v4
 

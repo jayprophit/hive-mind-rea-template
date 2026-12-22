@@ -36,9 +36,12 @@ a Linux box without carrying stale state between them.
 | **macOS** (Intel / Apple silicon) | Supported | Paths resolve to `~/Library/Application Support`. |
 | **Linux** (Debian/Ubuntu/Fedora) | Supported | XDG paths. `apt`/`dnf` hints in `core/stack.yaml`. |
 
-The installers are written but only the Windows path has been exercised end to end.
-Treat macOS/Linux as *expected to work, not yet proven* — run `scripts/doctor.py`
-and open an issue with its output if something is off.
+The installers are written but only the Windows desktop path has been exercised end
+to end by hand. CI proves the bootstrap + doctor smoke path on Ubuntu and Windows
+(`.github/workflows/build.yml`, cross-OS smoke job). macOS hosted runners are
+capacity-limited, so the macOS smoke job is opt-in via manual workflow_dispatch
+(`macos=true`); treat macOS as *expected to work, not yet proven in CI* — run
+`scripts/doctor.py` and open an issue with its output if something is off.
 
 ---
 
