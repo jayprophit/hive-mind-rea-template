@@ -65,14 +65,10 @@ jobs:
       fail-fast: false
       matrix:
         # Linux and Windows hosted runners are reliable. macOS hosted runners
-        # have been cancelled repeatedly for lack of capacity, so macOS is
-        # opt-in via workflow_dispatch (inputs.macos) instead of gating main.
+        # have been cancelled repeatedly for lack of capacity, so macOS runs
+        # in the opt-in macos-smoke job below instead of gating main.
         os: [ubuntu-latest, windows-latest]
-        include:
-          - os: macos-latest
-            macos_only: true
     runs-on: ${{ matrix.os }}
-    if: ${{ !matrix.macos_only || inputs.macos == true }}
     steps:
       - uses: actions/checkout@v4
 
@@ -118,6 +114,50 @@ jobs:
           print("doctor OK on", d["platform"], "| summary", d["summary"])
           PY
 
-  # The app build itself is local: app/ lives on the machine, not in this
-  # declarative-config repo. Run `npm test && npm run build` in app/ locally,
-  # or use the Craft Anything monitor and the repo scripts/audit-*.py tools.
+  macos-smoke:
+    name: cross-OS smoke (macos-latest, opt-in)
+    if: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.macos == 'true' }}
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.13'
+
+      - name: Compile scripts
+        run: python -m compileall -q scripts
+
+      - name: Bootstrap dry run (per-OS path resolution)
+        run: python scripts/bootstrap.py
+
+      - name: Bootstrap apply with an isolated temp HOME
+        shell: bash
+        run: |
+          set -e
+          export HOME="$RUNNER_TEMP/hive-home"
+          export XDG_CONFIG_HOME="$RUNNER_TEMP/hive-config" XDG_DATA_HOME="$RUNNER_TEMP/hive-data"
+          mkdir -p "$HOME" "$XDG_CONFIG_HOME" "$XDG_DATA_HOME"
+          python scripts/bootstrap.py --apply --scaffold-vault
+          python - <<'PY'
+          import os
+          from pathlib import Path
+          root = Path(os.environ["HOME"])
+          print("HOME:", root)
+          print("vault in home:", (root / "obsidian-vault").is_dir())
+          PY
+
+      - name: Doctor JSON smoke (reports the OS; missing tools are expected on CI)
+        shell: bash
+        run: |
+          set -e
+          python scripts/doctor.py --json > doctor.json || true
+          python - <<'PY'
+          import json
+          d = json.load(open("doctor.json", encoding="utf-8"))
+          assert d.get("platform"), "no platform reported"
+          results = {r["name"]: r["status"] for r in d.get("results", [])}
+          assert results.get("platform") == "pass", results.get("platform")
+          assert results.get("python") == "pass", results.get("python")
+          print("doctor OK on", d["platform"], "| summary", d["summary"])
+          PY
