@@ -1,12 +1,15 @@
 # Hive Mind REA Template
 
+> **AI assistance disclosure:** This project was built with the assistance of AI coding assistants under the direction and review of Jonathan Powell. AI tools are not authors or copyright holders. See [AI_ASSISTANCE.md](AI_ASSISTANCE.md) and [LICENSE](LICENSE) for details.
+
+
 **A local-first AI development and reverse-engineering suite that runs on any desktop OS.**
 
 Windows 10/11 · macOS · Linux · WSL — one configuration, one vault, one command.
 
 [![Status](https://img.shields.io/badge/status-working-brightgreen)](#verified-status)
 [![Platforms](https://img.shields.io/badge/platform-Windows%20%7C%20macOS%20%7C%20Linux-blue)](#platform-support)
-[![License](https://img.shields.io/badge/license-see%20LICENSE-lightgrey)](#)
+[![License](https://img.shields.io/badge/license-AGPL--3.0-or-later-blue)](#)
 
 ---
 
@@ -442,3 +445,11 @@ table. Paste the output in an issue.
 ---
 
 **Local-first. One vault. Any OS.**
+
+## Licence
+
+First-party code and documentation in this repository are licensed under the
+GNU Affero General Public License, version 3 or any later version
+(`AGPL-3.0-or-later`). See [LICENSE](LICENSE). Third-party components and
+dependencies remain under their own licences. The Aetherius estate multi-licence
+model is described in [Aetherius-OS LICENSING.md](https://github.com/jayprophit/Aetherius-OS/blob/master/LICENSING.md).
